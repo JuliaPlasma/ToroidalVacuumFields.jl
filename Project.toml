@@ -1,0 +1,7 @@
+name = "ToroidalVacuumFields"
+uuid = "60dea605-35c0-45e6-8057-9da568b3f8be"
+version = "0.1.0"
+authors = ["Michael Kraus"]
+
+[compat]
+julia = "1.12"

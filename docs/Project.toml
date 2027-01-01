@@ -1,0 +1,9 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+ToroidalVacuumFields = "60dea605-35c0-45e6-8057-9da568b3f8be"
+
+[sources]
+ToroidalVacuumFields = {path = ".."}
+
+[compat]
+Documenter = "1"

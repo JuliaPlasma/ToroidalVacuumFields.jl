@@ -1,0 +1,17 @@
+[deps]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+ExplicitImports = "7d51a73a-1435-4ff3-83d9-f097790105c7"
+ToroidalVacuumFields = "60dea605-35c0-45e6-8057-9da568b3f8be"
+SafeTestsets = "1bc83da4-3b8d-516f-aca4-4fe02f6d838f"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+ToroidalVacuumFields = {path = ".."}
+
+[compat]
+Aqua = "0.8.14"
+Documenter = "1"
+ExplicitImports = "1.15"
+SafeTestsets = "0.1"
+Test = "1"

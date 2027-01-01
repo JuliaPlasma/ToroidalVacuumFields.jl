@@ -1,0 +1,5 @@
+using ExplicitImports
+using ToroidalVacuumFields
+using Test
+
+test_explicit_imports(ToroidalVacuumFields)
