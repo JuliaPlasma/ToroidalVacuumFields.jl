@@ -54,11 +54,12 @@ derivative of the field at the point `x`.
 
 ## Accuracy
 
-**Beside a wire.** Let a side have the length ``L``, and let the point have the distance ``d ≤ L/3``
-from it, smaller than the distance to every other side. The relative error is at most ``10\,L/d`` times
-the machine epsilon ``ε``. Near the wire of a coil with sides of 0.1 m, at the distance 1 mm, this is
-``1000\,ε``. For larger distances this bound does not hold, because the rounding of the result itself is
-larger than it.
+**Beside a wire.** Let a side have the length ``L``, and let the perpendicular from the point meet it at the
+distance ``d ≤ L/3``. The relative error of the field of this side is at most ``10\,L/d`` times the machine
+epsilon ``ε``. Near the wire of a coil with sides of 0.1 m, at the distance 1 mm, this is ``1000\,ε``. At a
+distance much larger than ``L`` this bound does not hold, because the rounding of the result itself is
+larger than it. The errors of all sides add up. Relative to the field of the coils, the error can exceed
+this bound where the fields of the sides cancel, or where a much longer side is about as near.
 
 **Far from a coil.** The fields of the sides cancel each other at a large distance, and the relative
 error grows in proportion to it. For a coil in space whose corners are less than 5 from the origin, the

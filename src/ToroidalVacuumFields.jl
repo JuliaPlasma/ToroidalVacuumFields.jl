@@ -1,6 +1,5 @@
 """
-Vacuum magnetic fields outside toroidal plasmas in Julia: fields of coils, and boundary-integral
-solvers for the exterior of a torus.
+Vacuum magnetic fields outside toroidal plasmas in Julia: fields of coils.
 
 The package exports the type [`BiotSavartField`](@ref), the field of coils that are closed polygons.
 The function [`magnetic_field`](@ref ToroidalVacuumFields.magnetic_field) evaluates a field at a point.

@@ -139,7 +139,8 @@ circle without crossing a wire has the circulation ``I``. This is ``∇×\mathbf
   of the size ``LR_a ≤ L(L+d)``, while ``|\mathbf c| = Ld``. Its relative error is of the size ``ε\,L/d``. This
   error, and not ``ε L^2/d^2``, remains.
 
-The last item gives the form of the bound ``10\,ε L/d`` for ``d ≤ L/3``. Its factor is not derived here.
+The last item gives the form of the bound ``10\,ε L/d`` for the field of one segment, where the
+foot point lies on the segment and ``d ≤ L/3``. Its factor is not derived here.
 
 ## A polygon in place of a smooth coil
 
@@ -217,7 +218,7 @@ The tests compare the code with this formula.
 | The divergence, the curl and both forms of the field of a segment | proved above |
 | The order 2 of a polygon and its leading term | proved above for curves of class ``C^3``; the tests measure both for a circle |
 | The size ``ε L/d`` of the rounding beside a side | estimated above |
-| The factor 10 in the bound ``10\,ε L/d`` | measured in the tests for ``d/L`` between ``10^{-6}`` and 0.31 in `Float64`, and from ``10^{-3}`` in `Float32` |
+| The factor 10 in the bound ``10\,ε L/d`` | measured in the tests beside a side of a triangle with sides of similar lengths, for ``d/L`` between ``10^{-6}`` and 0.31 in `Float64`, and from ``10^{-3}`` in `Float32` |
 | A relative error that grows in proportion to the distance from a coil | measured in the tests for one coil, up to about 200 times its size |
 | The field of a polygon without a symmetry | compared in the tests with a Gauss rule on each side, which uses no closed formula |
 

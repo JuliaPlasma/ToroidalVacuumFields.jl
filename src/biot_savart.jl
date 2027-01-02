@@ -91,11 +91,14 @@ For a [`BiotSavartField`](@ref) this is the sum of the closed formula for a stra
 sides of all coils. Its curl is the current density times ``μ_0``. The element type of the result is
 promoted from those of the field and the point.
 
-Beside a side of the length ``L``, at a distance ``d ≤ L/3`` that is smaller than the distance to
-every other side, the relative error is at most ``10\\,L/d`` times the machine epsilon. The field has
-no value on a wire. At a corner, and at a point of a side that is exact in floating-point numbers, the
-result is not finite. Rounded coordinates can place such a point beside the side, where the result is
-finite and very large. A `NaN` in `x` gives `NaN` in all components.
+For a side of the length ``L`` and a point whose perpendicular foot lies on this side, at the distance
+``d ≤ L/3``, the relative error of the field of this side is at most ``10\\,L/d`` times the machine
+epsilon. The errors of the sides add up, so the relative error of the sum is larger where their fields
+cancel.
+
+The field has no value on a wire. At a corner, and at a point of a side that is exact in floating-point
+numbers, the result is not finite. Rounded coordinates can place such a point beside the side, where the
+result is finite and very large. A `NaN` in `x` gives `NaN` in all components.
 """
 function magnetic_field(field::BiotSavartField{T}, x::AbstractVector{<:Real}) where {T}
     length(x) == 3 ||
