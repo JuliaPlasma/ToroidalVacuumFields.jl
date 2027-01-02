@@ -24,11 +24,15 @@ struct StraightWire{T <: AbstractFloat}
     current::T        # times μ₀, positive in the direction +z
 end
 
-function ToroidalVacuumFields.magnetic_field(wire::StraightWire, x::AbstractVector{<:Real})
+function ToroidalVacuumFields.magnetic_field(
+        wire::StraightWire{T}, x::AbstractVector{<:Real}) where {T}
     length(x) == 3 ||
         throw(DimensionMismatch("a point has 3 entries, and the given one $(length(x))"))
-    R² = x[1]^2 + x[2]^2
-    return wire.current / (π * 2R²) * SVector(-x[2], x[1], zero(R²))
+    # The point and π are converted first, so that nothing is rounded in a narrower type.
+    S = promote_type(T, eltype(x))
+    y = SVector{3, S}(x)
+    R² = y[1]^2 + y[2]^2
+    return wire.current / (2 * S(π) * R²) * SVector(-y[2], y[1], zero(S))
 end
 
 magnetic_field(StraightWire(1.0), [2.0, 0.0, 0.0])
