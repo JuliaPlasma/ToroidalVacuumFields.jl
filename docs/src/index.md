@@ -9,6 +9,7 @@ coils. It has no boundary-integral solver: it is under construction.
 
 The manual starts with a [first example](manual/first_example.md). It then describes
 [the field of coils](manual/coils.md) with its limits and failures,
+[how a coil file is read](manual/coil_files.md),
 [how another field joins the package](manual/extending.md) and [the conventions](manual/conventions.md).
 
 The mathematical half derives [the field of closed polygons](mathematics/biot_savart.md): the formula

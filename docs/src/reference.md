@@ -15,3 +15,11 @@ This function is public and not exported. Import it, or write `ToroidalVacuumFie
 ```@docs
 ToroidalVacuumFields.magnetic_field
 ```
+
+## Files
+
+This function is exported.
+
+```@docs
+read_coils
+```
