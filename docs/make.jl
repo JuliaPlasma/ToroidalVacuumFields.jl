@@ -16,7 +16,19 @@ makedocs(;
         edit_link = "main",
         assets = String[]
     ),
-    pages = ["Home" => "index.md"]
+    pages = [
+        "Home" => "index.md",
+        "Manual" => [
+            "First example" => "manual/first_example.md",
+            "The field of coils" => "manual/coils.md",
+            "Extending the package" => "manual/extending.md",
+            "Conventions" => "manual/conventions.md"
+        ],
+        "Mathematics" => [
+            "The field of closed polygons" => "mathematics/biot_savart.md"
+        ],
+        "Reference" => "reference.md"
+    ]
 )
 
 deploydocs(;
