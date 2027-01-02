@@ -22,7 +22,7 @@ function read_periods(n, line)
     word = i === nothing ? "" : get(words, i + 1, "")
     nfp = something(tryparse(Int, word; base = 10), 0)
     nfp ≥ 1 ||
-        fault(n, "the first line needs the word \"periods\" and a number of at least 1")
+        fault(n, "the first line needs the word \"periods\" and an integer of at least 1")
     return nfp
 end
 
@@ -31,7 +31,8 @@ function close_coil(n, points, currents)
     N = length(points) - 1
     N ≥ 3 || fault(n, "the coil has $(N + 1) points, and a closed polygon needs at least 4")
     # The last point starts no side, so its current is not used.
-    all(==(currents[1]), currents[1:N]) || fault(n, "the current changes along the coil")
+    all(==(currents[1]), @view currents[1:N]) ||
+        fault(n, "the current changes along the coil")
     extent = maximum(point -> maximum(abs, point), points)
     maximum(abs, points[end] .- points[1]) ≤ CLOSING_TOLERANCE * extent ||
         fault(n, "the last point of the coil is not its first one")
@@ -57,7 +58,7 @@ times ``μ_0``, and the caller multiplies them: `BiotSavartField(file.coils, μ�
 An `ArgumentError` names the fault of a file that is refused, and its line where one line has it. A fault of
 a whole coil has the number of the last line of the coil. A file is refused if
 
-- its first line does not have the word `periods` and a number of at least 1;
+- its first line does not have the word `periods` and an integer of at least 1;
 - a line has neither four entries nor at least six, or one of the first four is not a finite number;
 - the group of a coil is not an integer, or its name starts with a quote;
 - a coil has fewer than four points, or its last point differs from the first one by more than ``10^{-6}``
