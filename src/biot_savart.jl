@@ -86,6 +86,15 @@ function segment_field(x, a, b)
     return (Rₐ + R_b) / p * (q < 0 ? (p - q) / dot(c, c) : inv(p + q)) * c
 end
 
+function _magnetic_field(field::BiotSavartField, y::SVector{3, R}) where {R}
+    B = zero(SVector{3, R})
+    for (a, b, current) in zip(field.starts, field.ends, field.currents)
+        # The conversion comes before the difference b - a, which would be rounded in `T`.
+        B += current * segment_field(y, SVector{3, R}(a), SVector{3, R}(b))
+    end
+    return B / (4 * R(π))
+end
+
 """
     magnetic_field(field, x)
 
@@ -109,12 +118,7 @@ large. A `NaN` or an infinite coordinate in `x` gives `NaN` in all components.
 function magnetic_field(field::BiotSavartField{T}, x::AbstractVector{<:Real}) where {T}
     length(x) == 3 ||
         throw(DimensionMismatch("a point has 3 entries, and the given one $(length(x))"))
-    R = promote_type(T, eltype(x))
-    y = SVector{3, R}(x)
-    B = zero(SVector{3, R})
-    for (a, b, current) in zip(field.starts, field.ends, field.currents)
-        # The conversion comes before the difference b - a, which would be rounded in `T`.
-        B += current * segment_field(y, SVector{3, R}(a), SVector{3, R}(b))
-    end
-    return B / (4 * R(π))
+    x1, x2, x3 = x
+    R = promote_type(T, typeof(x1), typeof(x2), typeof(x3))
+    return _magnetic_field(field, SVector{3, R}(x1, x2, x3))
 end

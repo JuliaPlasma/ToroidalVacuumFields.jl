@@ -29,8 +29,9 @@ function ToroidalVacuumFields.magnetic_field(
     length(x) == 3 ||
         throw(DimensionMismatch("a point has 3 entries, and the given one $(length(x))"))
     # The point and π are converted first, so that nothing is rounded in a narrower type.
-    S = promote_type(T, eltype(x))
-    y = SVector{3, S}(x)
+    x1, x2, x3 = x
+    S = promote_type(T, typeof(x1), typeof(x2), typeof(x3))
+    y = SVector{3, S}(x1, x2, x3)
     R² = y[1]^2 + y[2]^2
     return wire.current / (2 * S(π) * R²) * SVector(-y[2], y[1], zero(S))
 end

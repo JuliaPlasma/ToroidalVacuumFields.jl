@@ -262,6 +262,41 @@ end
     for x in (zeros(2), zeros(4), zeros(SVector{2}), zeros(SVector{4}))
         @test_throws r"^DimensionMismatch: a point has 3 entries" magnetic_field(field, x)
     end
+    @test magnetic_field(field, OffsetVector([0.0, 0.0, 0.0], 0:2)) ≈
+          magnetic_field(field, [0.0, 0.0, 0.0]) rtol=8 * eps(Float64)
+
+    # A point vector with a non-concrete element type promotes from its entries, not `eltype(x)`.
+    b_real_big = magnetic_field(field, Real[big(0.0), 0.0, 0.0])
+    @test b_real_big isa SVector{3, BigFloat}
+    @test abs(b_real_big[3] - sqrt(big(2)) / big(π)) ≤ 10 * eps(BigFloat)
+
+    field32 = BiotSavartField([Float32.(SQUARE)], Float32[1])
+    for V in (Real, AbstractFloat)
+        b32 = magnetic_field(field32, V[0.0f0, 0.0f0, 0.0f0])
+        @test b32 isa SVector{3, Float32}
+        @test b32 ≈ magnetic_field(field32, Float32[0, 0, 0]) rtol=8 * eps(Float32)
+    end
+
+    b_union = magnetic_field(field, Union{Float32, Float64}[0.0, 0.0, 0.0])
+    @test b_union isa SVector{3, Float64}
+    @test b_union ≈ magnetic_field(field, [0.0, 0.0, 0.0]) rtol=8 * eps(Float64)
+
+    coil32 = Float32[0 1 0.4; 0 0.3 1.1; 0.1 -0.2 0.3]
+    near32 = BiotSavartField([coil32], Float32[1])
+    near_exact = BiotSavartField([big.(coil32)], [big(1)])
+    a = SVector{3, Float64}(coil32[:, 1])
+    b = SVector{3, Float64}(coil32[:, 2])
+    L = norm(b - a)
+    n = normalize(cross(b - a, SVector{3, Float64}(0.2, -0.5, 1)))
+    d = 1.0e-6 * L
+    x_near = a + 0.5 * (b - a) + d * n
+    exact_near = magnetic_field(near_exact, big.(x_near))
+    b_near_real = magnetic_field(near32, Real[x_near[1], x_near[2], x_near[3]])
+    @test b_near_real isa SVector{3, Float64}
+    @test reldiff(b_near_real, exact_near) ≤ 10 * eps(Float64) * L / d
+    b_near_big = magnetic_field(near32, Real[big(x_near[1]), x_near[2], x_near[3]])
+    @test b_near_big isa SVector{3, BigFloat}
+    @test reldiff(b_near_big, exact_near) ≤ 10 * eps(Float64) * L / d
 end
 
 @testset "types and allocations, $T" for T in (Float32, Float64)
