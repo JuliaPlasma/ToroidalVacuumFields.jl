@@ -7,9 +7,9 @@ A new field is a type with a method
 ToroidalVacuumFields.magnetic_field(field::MyField, x::AbstractVector{<:Real})
 ```
 
-that returns the field at the point `x`, in Cartesian coordinates, as an `SVector{3}`. There is no
-abstract type to inherit from. The [conventions](conventions.md) on ``μ_0`` and the signs hold for
-every field.
+that returns the field at the point `x`, in Cartesian coordinates, as an `SVector{3}`, and throws a
+`DimensionMismatch` if `x` does not have three entries. There is no abstract type to inherit from. The
+[conventions](conventions.md) on ``μ_0`` and the signs hold for every field.
 
 ## A complete field
 
@@ -24,9 +24,11 @@ struct StraightWire{T <: AbstractFloat}
     current::T        # times μ₀, positive in the direction +z
 end
 
-function ToroidalVacuumFields.magnetic_field(wire::StraightWire{T}, x::AbstractVector{<:Real}) where {T}
+function ToroidalVacuumFields.magnetic_field(wire::StraightWire, x::AbstractVector{<:Real})
+    length(x) == 3 ||
+        throw(DimensionMismatch("a point has 3 entries, and the given one $(length(x))"))
     R² = x[1]^2 + x[2]^2
-    return wire.current / (2 * T(π) * R²) * SVector(-x[2], x[1], zero(R²))
+    return wire.current / (π * 2R²) * SVector(-x[2], x[1], zero(R²))
 end
 
 magnetic_field(StraightWire(1.0), [2.0, 0.0, 0.0])

@@ -130,16 +130,19 @@ circle without crossing a wire has the circulation ``I``. This is ``∇×\mathbf
 - For ``q ≥ 0`` the sum ``p+q`` has two terms with the same sign. For ``q < 0`` it cancels: beside the segment
   ``p + q = L^2d^2/(p-q)``, so the relative error of ``p+q`` is of the size ``ε\,p^2/L^2d^2``, where ``ε`` is
   the machine epsilon. In the middle of the segment this is ``ε\,L^2/16d^2``.
-- The difference ``p-q`` has two terms with the same sign for ``q < 0``. The error of the second form comes from
-  the product ``\mathbf c = \mathbf r_a×\mathbf r_b`` alone.
+- The difference ``p-q`` has two terms with the same sign for ``q < 0``. In the second form only the product
+  ``\mathbf c = \mathbf r_a×\mathbf r_b`` cancels beside the segment. The norms, ``p-q``, ``|\mathbf c|^2`` and the
+  final products are rounded too, with relative errors of the order ``ε``.
 - The code computes ``\mathbf c = (\mathbf b-\mathbf a)×\mathbf r_a``, which is equal to it. Far from the segment,
   ``\mathbf r_a×\mathbf r_b`` is a difference of products of the size ``R_a^2``, and its rounding error
   ``ε R_a^2`` is large beside ``|\mathbf c| ≤ LR_a``. The products of the other expression have the size ``LR_a``.
 - Beside the segment, each component of ``(\mathbf b-\mathbf a)×\mathbf r_a`` is still a difference of two numbers
   of the size ``LR_a ≤ L(L+d)``, while ``|\mathbf c| = Ld``. Its relative error is of the size ``ε\,L/d``. This
-  error, and not ``ε L^2/d^2``, remains.
+  error, and not ``ε L^2/d^2``, is the largest one that remains.
+- Corners and a point of different types are converted to the type of the result first. A difference
+  ``\mathbf b-\mathbf a`` in the narrower type would bring the larger ``ε`` of that type into the product.
 
-The last item gives the form of the bound ``10\,ε L/d`` for the field of one segment, where the
+The fourth item gives the form of the bound ``10\,ε L/d`` for the field of one segment, where the
 foot point lies on the segment and ``d ≤ L/3``. Its factor is not derived here.
 
 ## A polygon in place of a smooth coil
@@ -218,7 +221,7 @@ The tests compare the code with this formula.
 | The divergence, the curl and both forms of the field of a segment | proved above |
 | The order 2 of a polygon and its leading term | proved above for curves of class ``C^3``; the tests measure both for a circle |
 | The size ``ε L/d`` of the rounding beside a side | estimated above |
-| The factor 10 in the bound ``10\,ε L/d`` | measured in the tests beside a side of a triangle with sides of similar lengths, for ``d/L`` between ``10^{-6}`` and 0.31 in `Float64`, and from ``10^{-3}`` in `Float32` |
+| The factor 10 in the bound ``10\,ε L/d`` | measured in the tests beside a side of a triangle with sides of similar lengths, for ``d/L`` between ``10^{-6}`` and 0.31 in `Float64`, also with corners in `Float32`, and from ``10^{-3}`` in `Float32` |
 | A relative error that grows in proportion to the distance from a coil | measured in the tests for one coil, up to about 200 times its size |
 | The field of a polygon without a symmetry | compared in the tests with a Gauss rule on each side, which uses no closed formula |
 

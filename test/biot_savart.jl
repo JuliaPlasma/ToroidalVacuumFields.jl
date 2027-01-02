@@ -88,14 +88,18 @@ end
              for (c, I) in zip(coils, currents)]
     @test reldiff(magnetic_field(BiotSavartField(coils, currents), x), sum(parts)) < 1.0e-14
 
-    # Each of the coils, the currents and the point takes part in the type of the result.
-    mixed = Matrix{<:Real}[regular_polygon(Float64, 6, 1), regular_polygon(Float32, 3, 2)]
+    # Each of the coils, the currents and the point takes part in the type of the result. The type of
+    # the outer vector does not.
     y = Float32.(x)
-    B = magnetic_field(BiotSavartField(mixed, [1, 2]), y)
-    parts = [magnetic_field(BiotSavartField([Float64.(c)], [I]), Float64.(y))
-             for (c, I) in zip(mixed, (1, 2))]
-    @test B isa SVector{3, Float64}
-    @test reldiff(B, sum(parts)) < 1.0e-14
+    wide, narrow = regular_polygon(Float64, 6, 1), regular_polygon(Float32, 3, 2)
+    for V in (Matrix{<:Real}, Matrix, Any), mixed in (V[wide, narrow], V[narrow, wide])
+
+        B = magnetic_field(BiotSavartField(mixed, [1, 2]), y)
+        parts = [magnetic_field(BiotSavartField([Float64.(c)], [I]), Float64.(y))
+                 for (c, I) in zip(mixed, (1, 2))]
+        @test B isa SVector{3, Float64}
+        @test reldiff(B, sum(parts)) < 1.0e-14
+    end
     narrow = regular_polygon(Float32, 6, 1)
     @test magnetic_field(BiotSavartField([narrow], Float32[1]), y) isa SVector{3, Float32}
     @test magnetic_field(BiotSavartField([narrow], [1.0]), y) isa SVector{3, Float64}
@@ -156,11 +160,12 @@ end
     @test errors[3]≈(2π / 80)^2 / 12 / 2 rtol=1.0e-2
 end
 
-@testset "beside a side, $T" for (T, decades) in ((Float32, 1:3), (Float64, 1:6))
+@testset "beside a side, corners in $S and points in $T" for (S, T, decades) in (
+    (Float32, Float32, 1:3), (Float64, Float64, 1:6), (Float32, Float64, 1:6))
     # The comparison with the same formula in `BigFloat` measures the rounding alone.
-    coil = T[0 1 0.4; 0 0.3 1.1; 0.1 -0.2 0.3]
-    field, exact = BiotSavartField([coil], T[1]), BiotSavartField([big.(coil)], [big(1)])
-    a, b = SVector{3}(coil[:, 1]), SVector{3}(coil[:, 2])
+    coil = S[0 1 0.4; 0 0.3 1.1; 0.1 -0.2 0.3]
+    field, exact = BiotSavartField([coil], S[1]), BiotSavartField([big.(coil)], [big(1)])
+    a, b = SVector{3, T}(coil[:, 1]), SVector{3, T}(coil[:, 2])
     L = norm(b - a)
     n = normalize(cross(b - a, SVector{3, T}(0.2, -0.5, 1)))
     for s in T[0.5, 0.25, 0.01, 0.99], k in decades, m in T[1, 1.7, 3.1]
@@ -186,7 +191,11 @@ end
 @testset "refused data" begin
     good = regular_polygon(Float64, 5, 1)
     refuses(message, coils, currents) = @test_throws message BiotSavartField(coils, currents)
-    refuses(r"^ArgumentError: no coil is given", Matrix{Float64}[], Float64[])
+    for coils in (Matrix{Float64}[], Matrix[], []), currents in (Float64[], [])
+
+        refuses(r"^ArgumentError: no coil is given", coils, currents)
+    end
+    refuses(r"^ArgumentError: coil 2 is not a matrix", [good, good[:, 1]], [1.0, 1.0])
     refuses(r"^ArgumentError: the number of currents", [good], [1.0, 2.0])
     refuses(r"^ArgumentError: the number of currents", [good, good], [1.0])
     refuses(r"^ArgumentError: coil 1 has 2 rows", [good[1:2, :]], [1.0])
@@ -207,7 +216,16 @@ end
     for currents in ([1.0], [big(1.0)])
         refuses(r"^ArgumentError: the element type Real of coil 1", [Matrix{Real}(good)], currents)
     end
-    refuses(r"^ArgumentError: the element type Real of the currents", [good], Real[1.0])
+    for V in (Any, Complex{Float64})
+        refuses(r"^ArgumentError: the element type .* of coil 1", [Matrix{V}(good)], [1.0])
+    end
+    for V in (Real, Any, Complex{Float64})
+        refuses(r"^ArgumentError: the element type .* of the currents", [good], V[1.0])
+    end
+    # A finite integer can overflow the type of the field.
+    refuses(r"^ArgumentError: the current of coil 1 is not finite", [Float16.(good)], [10^6])
+    refuses(r"^ArgumentError: corner 1 of coil 2 is not finite",
+        Matrix[Float16.(good), fill(10^6, 3, 3)], [1, 1])
     offset = OffsetArray(good, 0:2, 0:4)
     refuses(r"^ArgumentError: offset arrays are not supported", [offset], [1.0])
 end
@@ -235,9 +253,10 @@ end
     @test !any(isfinite, magnetic_field(field, [0.0, 1.0, 0.0]))          # the middle of a side
     on_line = magnetic_field(field, [3.0, 1.0, 0.0])                      # the line of a side
     @test reldiff(on_line, integrated_field(SQUARE, 1.0, [3.0, 1.0, 0.0])) < 1.0e-12
-    for i in 1:3
+    for i in 1:3, value in (NaN, Inf, -Inf)
+
         x = [0.1, 0.2, 0.3]
-        x[i] = NaN
+        x[i] = value
         @test all(isnan, magnetic_field(field, x))
     end
     for x in (zeros(2), zeros(4), zeros(SVector{2}), zeros(SVector{4}))

@@ -8,13 +8,14 @@ The magnetic field of coils whose wires are closed polygons. Evaluate it with
 Cartesian coordinates, and the last corner is joined to the first one. `currents` holds one number per
 coil, the current times ``μ_0``. It is positive if the current flows in the order of the corners.
 
-The constructor copies the data. Their element types, promoted together and made floating-point, give
-the element type of the field. An `ArgumentError` is thrown if
+The constructor copies the data. The element types of the matrices and of `currents`, promoted together
+and made floating-point, give the element type of the field. An `ArgumentError` is thrown if
 
 - there is no coil, or the number of currents differs from the number of coils;
-- an element type is not concrete, such as `Real`;
+- a coil is not a matrix;
+- the element type of a matrix or of `currents` is no concrete real type: `Real` and `Any` are refused;
 - a matrix does not have three rows, has fewer than three columns, or has indices that do not start at 1;
-- a coordinate or a current is not finite.
+- a coordinate or a current is not finite in the element type of the field.
 
 # Examples
 
@@ -33,17 +34,20 @@ struct BiotSavartField{T <: Real}
     ends::Vector{SVector{3, T}}
     currents::Vector{T}
 
-    function BiotSavartField(coils::AbstractVector{<:AbstractMatrix{<:Real}},
-            currents::AbstractVector{<:Real})
+    # A vector that collects coils of different types has the element type `Matrix` or `Any`, so the
+    # signature accepts every vector and the body tests its entries.
+    function BiotSavartField(coils::AbstractVector, currents::AbstractVector)
         isempty(coils) && throw(ArgumentError("no coil is given"))
         length(coils) == length(currents) || throw(ArgumentError(
             "the number of currents, $(length(currents)), is not that of the coils, $(length(coils))"))
         # `float(Real)` is `Float64`, which would round a `BigFloat` in an array of `Real`.
-        isconcretetype(eltype(currents)) || throw(ArgumentError(
-            "the element type $(eltype(currents)) of the currents is not concrete"))
+        is_number_type(S) = S <: Real && isconcretetype(S)
+        is_number_type(eltype(currents)) || throw(ArgumentError(
+            "the element type $(eltype(currents)) of the currents is not a concrete real type"))
         for (k, coil) in enumerate(coils)
-            isconcretetype(eltype(coil)) || throw(ArgumentError(
-                "the element type $(eltype(coil)) of coil $k is not concrete"))
+            coil isa AbstractMatrix || throw(ArgumentError("coil $k is not a matrix"))
+            is_number_type(eltype(coil)) || throw(ArgumentError(
+                "the element type $(eltype(coil)) of coil $k is not a concrete real type"))
         end
         T = float(mapreduce(eltype, promote_type, coils; init = eltype(currents)))
 
@@ -58,7 +62,8 @@ struct BiotSavartField{T <: Real}
             corners = [SVector{3, T}(corner) for corner in eachcol(coil)]
             j = findfirst(corner -> !all(isfinite, corner), corners)
             j === nothing || throw(ArgumentError("corner $j of coil $k is not finite"))
-            isfinite(current) ||
+            # A finite integer can overflow `T`.
+            isfinite(T(current)) ||
                 throw(ArgumentError("the current of coil $k is not finite"))
             append!(starts, corners)
             append!(ends, circshift(corners, -1))
@@ -93,12 +98,13 @@ promoted from those of the field and the point.
 
 For a side of the length ``L`` and a point whose perpendicular foot lies on this side, at the distance
 ``d ≤ L/3``, the relative error of the field of this side is at most ``10\\,L/d`` times the machine
-epsilon. The errors of the sides add up, so the relative error of the sum is larger where their fields
-cancel.
+epsilon of the element type of the result. The errors of the sides add up, so the relative error of the
+sum is larger where their fields cancel.
 
-The field has no value on a wire. At a corner, and at a point of a side that is exact in floating-point
-numbers, the result is not finite. Rounded coordinates can place such a point beside the side, where the
-result is finite and very large. A `NaN` in `x` gives `NaN` in all components.
+The field has no value on a wire. At a corner the result is not finite. The same holds on a side if the
+coordinates of the point and the corners, and the differences between them, are exact in floating-point
+numbers. Otherwise rounding can place the point beside the side, where the result is finite and very
+large. A `NaN` or an infinite coordinate in `x` gives `NaN` in all components.
 """
 function magnetic_field(field::BiotSavartField{T}, x::AbstractVector{<:Real}) where {T}
     length(x) == 3 ||
@@ -107,7 +113,8 @@ function magnetic_field(field::BiotSavartField{T}, x::AbstractVector{<:Real}) wh
     y = SVector{3, R}(x)
     B = zero(SVector{3, R})
     for (a, b, current) in zip(field.starts, field.ends, field.currents)
-        B += current * segment_field(y, a, b)
+        # The conversion comes before the difference b - a, which would be rounded in `T`.
+        B += current * segment_field(y, SVector{3, R}(a), SVector{3, R}(b))
     end
     return B / (4 * R(π))
 end
