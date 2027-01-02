@@ -21,6 +21,7 @@ makedocs(;
         "Manual" => [
             "First example" => "manual/first_example.md",
             "The field of coils" => "manual/coils.md",
+            "Coil files" => "manual/coil_files.md",
             "Extending the package" => "manual/extending.md",
             "Conventions" => "manual/conventions.md"
         ],

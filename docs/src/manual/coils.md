@@ -31,6 +31,7 @@ magnetic_field(cusp, [0.0, 0.0, 0.0])
 
 A coil with several turns is one closed polygon that runs through all of them, or one polygon with the
 current times the number of turns. For a file with one current per coil, each coil is one matrix.
+[`read_coils`](@ref) reads [such a file](coil_files.md).
 
 ## Many points
 
