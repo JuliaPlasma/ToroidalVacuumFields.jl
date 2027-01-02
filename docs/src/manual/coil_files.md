@@ -120,7 +120,7 @@ All numbers are read as `Float64`.
 | fault | line in the message |
 |:--|:--|
 | no word `periods` with a number of at least 1 | the first line |
-| a coordinate or a current that is no number, `NaN` or infinite, or too large for `Float64` | the line |
+| a coordinate or a current that is no decimal number, `NaN` or infinite, or outside the range of `Float64` | the line |
 | a line with fewer than four entries, or with five | the line |
 | a group that is not an integer | the last line of the coil |
 | a name that starts with a quote | the last line of the coil |
@@ -139,7 +139,7 @@ read_coils(IOBuffer(replace(text, "0.6   0.0   0.0   0.0E+00" => "0.6   0.1   0.
 
 A path that does not exist throws a `SystemError`.
 
-Two lines of MAKEGRID have no counterpart here. There a coil with one line is a circle about the ``z`` axis,
+Two forms of a coil in MAKEGRID have no counterpart here. There a coil with one line is a circle about the ``z`` axis,
 and a coil with two lines is an open straight wire. A `BiotSavartField` has closed polygons only. Replace such
 a circle by a [polygon with many corners](@ref "A circular coil in tesla").
 

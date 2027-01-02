@@ -54,6 +54,7 @@ end
     @test file.groups == [6, 2]
     @test file.names isa Vector{String}
     @test file.names == ["MAIN", "trim_a"]
+    @test (@inferred read_text(FILE)) == file
 
     mktempdir() do directory
         path = joinpath(directory, "coils.test")
@@ -119,7 +120,7 @@ end
 
 @testset "faults with a line" begin
     headers = ["", "periods", "periods 0", "periods -3", "periods 2.5", "periods three"]
-    for header in [headers; "begin filament"; "superperiods 3"]
+    for header in [headers; "periods 0x3"; "begin filament"; "superperiods 3"]
         refuses(r"^ArgumentError: line 1: the first line needs the word \"periods\"",
             edit(FILE, "periods 3" => header))
     end
@@ -127,7 +128,7 @@ end
     @test read_text(edit(FILE, "periods 3" => "periods 1")).nfp == 1
 
     # Each of the four columns is a number.
-    for i in 1:4, word in ("zero", "1.0,", "NaN", "Inf", "-Inf", "1e400")
+    for i in 1:4, word in ("zero", "1.0,", "NaN", "Inf", "-Inf", "1e400", "0x10", "0X10")
 
         entries = ["2.0", "1.5", "0.25", "4.0"]
         entries[i] = word

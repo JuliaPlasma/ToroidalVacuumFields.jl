@@ -9,16 +9,19 @@ fault(n, text) = throw(ArgumentError("line $n: $text"))
 
 function read_number(n, word)
     # Fortran writes the exponent of a double precision number with `D`.
-    value = tryparse(Float64, replace(word, r"^([-+.0-9]+)[dD]" => s"\1e"))
-    (value !== nothing && isfinite(value)) || fault(n, "\"$word\" is not a finite number")
+    value = something(tryparse(Float64, replace(word, r"^([-+.0-9]+)[dD]" => s"\1e")), NaN)
+    # `tryparse` also reads hexadecimal numbers, such as `0x10`.
+    (isfinite(value) && !contains(word, r"[xX]")) ||
+        fault(n, "\"$word\" is not a finite number")
     return value
 end
 
 function read_periods(n, line)
     words = split(line)
     i = findfirst(==("periods"), words)
-    nfp = i === nothing ? nothing : tryparse(Int, get(words, i + 1, ""); base = 10)
-    (nfp !== nothing && nfp ≥ 1) ||
+    word = i === nothing ? "" : get(words, i + 1, "")
+    nfp = something(tryparse(Int, word; base = 10), 0)
+    nfp ≥ 1 ||
         fault(n, "the first line needs the word \"periods\" and a number of at least 1")
     return nfp
 end
