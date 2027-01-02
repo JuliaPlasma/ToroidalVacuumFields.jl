@@ -111,7 +111,8 @@ magnetic_field(main, [0.0, 0.0, 0.0]) - 0.5 * magnetic_field(trim, [0.0, 0.0, 0.
 - A last point that differs from the first one in each coordinate by at most ``10^{-6}`` times the largest
   coordinate of the coil. Points that are printed with seven digits can differ in this way.
 
-All numbers are read as `Float64`.
+Coordinates and currents are read as `Float64`. The number of field periods and the number of a group are
+integers, so `3.0` is refused there.
 
 ## Refused files
 
@@ -119,7 +120,7 @@ All numbers are read as `Float64`.
 
 | fault | line in the message |
 |:--|:--|
-| no word `periods` with a number of at least 1 | the first line |
+| no word `periods` with an integer of at least 1 | the first line |
 | a coordinate or a current that is no decimal number, `NaN` or infinite, or outside the range of `Float64` | the line |
 | a line with fewer than four entries, or with five | the line |
 | a group that is not an integer | the last line of the coil |
